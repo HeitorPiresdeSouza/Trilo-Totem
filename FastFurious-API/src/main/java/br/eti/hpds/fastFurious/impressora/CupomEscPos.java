@@ -29,7 +29,7 @@ public final class CupomEscPos {
             Style centro = new Style().setBold(true)
                     .setJustification(EscPosConst.Justification.Center);
 
-            escpos.writeLF(centro, "FAST FURIOUS");
+            escpos.writeLF(centro, texto(cupom.nomeLoja() == null || cupom.nomeLoja().isBlank() ? "Trilo" : cupom.nomeLoja()));
             escpos.writeLF(texto("Pedido: " + cupom.numero()));
             if (cupom.dataHora() != null) {
                 escpos.writeLF(cupom.dataHora().format(DATA));

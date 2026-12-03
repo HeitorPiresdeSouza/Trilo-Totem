@@ -9,6 +9,7 @@ import java.util.List;
  */
 public record Cupom(
         String lojaId,
+        String nomeLoja,   // título impresso no cupom (impressora.nome-loja, padrão "Trilo")
         String numero,
         List<Item> itens,
         BigDecimal total,
