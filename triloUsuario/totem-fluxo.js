@@ -32,6 +32,12 @@ const SEGUNDOS_ATE_DESCANSO_ERRO = 60;   // depois de cancelado/vencido, idem
 // Dinheiro precisa de mais: o cliente vai ao caixa pagar.
 const LIMITE_MS = { pix: 6 * 60 * 1000, cartao: 6 * 60 * 1000, dinheiro: 30 * 60 * 1000 };
 
+// true  = quem imprime é o SERVIDOR, direto na impressora (impressora.modo=serial ou windows no
+//         application.properties). O totem não abre o navegador para imprimir.
+// false = o totem busca o cupom e imprime pelo navegador (impressora.modo=totem no servidor).
+// Os dois lados precisam combinar, senão o cupom sai duas vezes ou não sai.
+const IMPRESSAO_PELO_SERVIDOR = true;
+
 // Dinheiro: imprime a "notinha" assim que o pedido é criado (a tela diz "Retire a notinha e pague no caixa").
 const IMPRIMIR_NOTINHA_ANTES_NO_DINHEIRO = true;
 
@@ -79,6 +85,13 @@ function itensParaApi(itens) {
 function consumoParaApi() {
   const tipo = localStorage.getItem("trilo_tipo_consumo") || "agora";
   return CONSUMO_POR_TIPO[tipo] || "LOCAL";
+}
+
+// Horário escolhido na telaHorario ("HH:mm"); null se o pedido não é agendado.
+function horarioParaApi() {
+  if (localStorage.getItem("trilo_tipo_consumo") !== "agendar") return null;
+  const h = localStorage.getItem("trilo_horario") || "";
+  return /^\d{2}:\d{2}$/.test(h) ? h : null;
 }
 
 function pagamentoParaApi(forma) {
@@ -335,7 +348,7 @@ export async function iniciarPagamento({ forma, aoCriar }) {
 
     definirStatus("Enviando seu pedido...");
     try {
-      const criado = await criarPedido({ consumo: consumoParaApi(), pagamento, itens });
+      const criado = await criarPedido({ consumo: consumoParaApi(), pagamento, itens, horarioRetirada: horarioParaApi() });
       pedido = { ...criado, pagamento };
       salvarPedidoApi(pedido);
     } catch (erro) {
@@ -357,7 +370,8 @@ export async function iniciarPagamento({ forma, aoCriar }) {
   definirStatus("Aguardando o pagamento...");
 
   // Dinheiro: imprime a notinha para levar ao caixa (só uma vez por pedido)
-  if (forma === "dinheiro" && IMPRIMIR_NOTINHA_ANTES_NO_DINHEIRO && !pedido.notinhaImpressa) {
+  // (com IMPRESSAO_PELO_SERVIDOR a notinha já saiu na criação do pedido, no próprio servidor)
+  if (forma === "dinheiro" && IMPRIMIR_NOTINHA_ANTES_NO_DINHEIRO && !IMPRESSAO_PELO_SERVIDOR && !pedido.notinhaImpressa) {
     try {
       imprimirCupom(await buscarCupom(pedido.id, pedido.codigoAcesso));
       pedido.notinhaImpressa = true;
@@ -372,7 +386,7 @@ export async function iniciarPagamento({ forma, aoCriar }) {
   // pedido segue para a cozinha.
   if (forma === "dinheiro") {
     const numeroPedido = pedido.id;
-    const imprimiu = pedido.notinhaImpressa === true;
+    const imprimiu = IMPRESSAO_PELO_SERVIDOR || pedido.notinhaImpressa === true;
     esquecerAtendimento();
     mostrarMensagem({
       titulo: "Pedido enviado!",
@@ -402,9 +416,14 @@ export async function iniciarPagamento({ forma, aoCriar }) {
       let numeroPedido = null;
       let imprimiu = true;
       try {
-        const cupom = await buscarCupom(pedido.id, pedido.codigoAcesso);
-        numeroPedido = cupom.numero;
-        imprimirCupom(cupom);
+        if (IMPRESSAO_PELO_SERVIDOR) {
+          // o servidor já mandou o cupom para a impressora ao confirmar o pagamento
+          numeroPedido = pedido.id;
+        } else {
+          const cupom = await buscarCupom(pedido.id, pedido.codigoAcesso);
+          numeroPedido = cupom.numero;
+          imprimirCupom(cupom);
+        }
       } catch (erro) {
         imprimiu = false;
         console.error("Falha ao imprimir o cupom:", erro);

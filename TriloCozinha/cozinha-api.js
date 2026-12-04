@@ -83,6 +83,23 @@ async function listarPorStatus(status) {
 /** Pagos e aguardando preparo (é o que a cozinha precisa ver). Dinheiro só aparece depois que o caixa confirma. */
 export function pedidosAbertos() { return listarPorStatus("ABERTO"); }
 
+/**
+ * Pedidos em DINHEIRO que o cliente já fez no totem e ainda não pagou no caixa.
+ * (AGUARDANDO_PAGAMENTO também tem pedidos de PIX/cartão; esses se resolvem sozinhos e ficam de fora.)
+ */
+export async function pedidosAguardandoDinheiro() {
+  const todos = await listarPorStatus("AGUARDANDO_PAGAMENTO");
+  return todos.filter(p => p.pagamento === "DINHEIRO");
+}
+
+/**
+ * Confirma que o dinheiro foi recebido. O pedido passa para ABERTO e entra na fila da cozinha.
+ * Lança erro 409/422 se o pedido já não está mais esperando (cancelado por tempo, já pago...).
+ */
+export async function confirmarPagamentoDinheiro(id) {
+  return (await chamar("/pedido/confirmarPagamentoDinheiro/" + id, { method: "PUT" })).json();
+}
+
 /** Prontos, esperando o cliente retirar. */
 export function pedidosProntos() { return listarPorStatus("PRONTO"); }
 
@@ -137,7 +154,10 @@ export function paraCozinha(pedido) {
     id: pedido.id,
     numero: pedido.id,                       // o mesmo número impresso no cupom
     status: pedido.status,
-    consumo: NOME_CONSUMO[pedido.consumo] || pedido.consumo,
+    consumo: (NOME_CONSUMO[pedido.consumo] || pedido.consumo)
+      + (pedido.horarioRetirada ? " · retirar às " + pedido.horarioRetirada : ""),
+    retirada: pedido.horarioRetirada || null,   // "HH:mm" (pedido agendado)
+    total: pedido.valorTotal,
     horario: pedido.dataPagamento || pedido.dataAbertura,
     entregueEm: pedido.dataEntregue || null,
     itens: (pedido.listaItens || []).map(i => ({
@@ -149,7 +169,7 @@ export function paraCozinha(pedido) {
 
 /**
  * Atualiza a tela a cada 5 s. Devolve uma função que para a consulta.
- *   aoAtualizar({ abertos, prontos })   listas já convertidas por paraCozinha
+ *   aoAtualizar({ abertos, prontos, aguardandoDinheiro })   listas já convertidas por paraCozinha
  *   aoSessaoExpirar()                   o token venceu: mostre a tela de login
  *   aoErro(erro)                        falha de rede (a consulta continua tentando)
  */
@@ -158,8 +178,19 @@ export function acompanharPedidos({ aoAtualizar, aoSessaoExpirar, aoErro, interv
   async function ciclo() {
     if (parado) return;
     try {
-      const [abertos, prontos] = await Promise.all([pedidosAbertos(), pedidosProntos()]);
-      if (aoAtualizar) aoAtualizar({ abertos: abertos.map(paraCozinha), prontos: prontos.map(paraCozinha) });
+      const [abertos, prontos, aguardando] = await Promise.all([
+        pedidosAbertos(),
+        pedidosProntos(),
+        // se só esta consulta falhar, a fila da cozinha continua funcionando
+        pedidosAguardandoDinheiro().catch(e => { if (e.status === 401) throw e; return []; }),
+      ]);
+      if (aoAtualizar) {
+        aoAtualizar({
+          abertos: abertos.map(paraCozinha),
+          prontos: prontos.map(paraCozinha),
+          aguardandoDinheiro: aguardando.map(paraCozinha),
+        });
+      }
     } catch (erro) {
       if (erro.status === 401 || erro.status === 403) {
         parado = true;

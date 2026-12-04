@@ -388,3 +388,102 @@ body {
   opacity: 0.6;
   cursor: wait;
 }
+
+
+/* ===== Pagamento em dinheiro: confirmar com um toque ===== */
+.pagar-dinheiro {
+  margin-bottom: 22px;
+  padding: 14px 16px 12px;
+  background: #fff3ee;
+  border: 2px solid var(--laranja);
+  border-radius: 24px;
+}
+
+.pagar-titulo {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--laranja);
+  margin: 0 0 10px 6px;
+}
+
+.lista-dinheiro {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 190px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 112, 67, 0.5) transparent;
+}
+
+.dinheiro-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 10px 10px 18px;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+}
+
+.dinheiro-info {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 12px;
+  row-gap: 2px;
+  min-width: 0;
+}
+
+.dinheiro-numero {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.dinheiro-valor {
+  font-size: 18px;
+  font-weight: 600;
+  color: #2e7d32;
+}
+
+.dinheiro-itens {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  color: #7a675f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.botao-confirmar-dinheiro {
+  flex-shrink: 0;
+  min-width: 130px;
+  height: 56px;
+  padding: 0 22px;
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  background: #2e7d32;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+
+.botao-confirmar-dinheiro:hover { background: #276a2b; }
+.botao-confirmar-dinheiro:active { transform: scale(0.97); }
+.botao-confirmar-dinheiro:disabled { background: #9bb99d; cursor: default; }
+.botao-confirmar-dinheiro:focus-visible { outline: 3px solid var(--laranja); outline-offset: 2px; }
+
+/* com o bloco de dinheiro na tela, a lista de pedidos encolhe para tudo caber */
+.atendimento.com-dinheiro .lista-pedidos { max-height: 400px; }
+.atendimento.com-dinheiro .titulo { margin-bottom: 16px; }
+
+/* Pedido agendado: o horário de retirada fica em destaque */
+.pedido-consumo.com-horario {
+  font-weight: 700;
+  color: var(--laranja);
+}

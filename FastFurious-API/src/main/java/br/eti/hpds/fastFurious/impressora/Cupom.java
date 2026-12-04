@@ -5,18 +5,18 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Conteúdo do cupom. "aviso" é a faixa de destaque: "PAGO" ou "PAGUE NO CAIXA" (dinheiro).
+ * Conteúdo do cupom. "horarioRetirada" (HH:mm) só existe em pedido agendado. "aviso" é a faixa de destaque: "PAGO" ou "PAGUE NO CAIXA" (dinheiro).
  */
 public record Cupom(
         String lojaId,
-        String nomeLoja,   // título impresso no cupom (impressora.nome-loja, padrão "Trilo")
         String numero,
         List<Item> itens,
         BigDecimal total,
         String formaPagamento,
         String consumo,
         LocalDateTime dataHora,
-        String aviso) {
+        String aviso,
+        String horarioRetirada) {
 
     public record Item(String descricao, BigDecimal valor) { }
 }

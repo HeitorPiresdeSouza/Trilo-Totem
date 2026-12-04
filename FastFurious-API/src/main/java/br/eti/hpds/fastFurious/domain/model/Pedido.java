@@ -12,6 +12,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Transient;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -63,6 +64,11 @@ public class Pedido {
     @NotNull
     @Enumerated(EnumType.STRING)
     private OpcaoPagamento pagamento;
+
+    /** Horário de retirada escolhido no totem (pedido agendado), no formato HH:mm. Nulo se não foi agendado. */
+    @Pattern(regexp = "^([01]\\d|2[0-3]):[0-5]\\d$", message = "horarioRetirada deve estar no formato HH:mm")
+    @Column(length = 5)
+    private String horarioRetirada;
 
     /** Total calculado no servidor a partir dos preços dos produtos. */
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
@@ -135,6 +141,9 @@ public class Pedido {
 
     public TipoConsumo getConsumo() { return consumo; }
     public void setConsumo(TipoConsumo consumo) { this.consumo = consumo; }
+
+    public String getHorarioRetirada() { return horarioRetirada; }
+    public void setHorarioRetirada(String horarioRetirada) { this.horarioRetirada = horarioRetirada; }
 
     public OpcaoPagamento getPagamento() { return pagamento; }
     public void setPagamento(OpcaoPagamento pagamento) { this.pagamento = pagamento; }

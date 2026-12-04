@@ -3,7 +3,7 @@
 //  Ligada ao backend: pede login, mostra os pedidos PAGOS (ABERTO e PRONTO) e,
 //  ao tocar em "Entregue", marca o pedido como entregue no servidor.
 // =====================================================
-import { entrar, estaLogado, sair, acompanharPedidos, entregarPedido } from "../cozinha-api.js";
+import { entrar, estaLogado, sair, acompanharPedidos, entregarPedido, confirmarPagamentoDinheiro } from "../cozinha-api.js";
 
 // Toca um bip quando chega um pedido novo (depois da primeira carga)
 const SOM_NOVO_PEDIDO = true;
@@ -20,8 +20,15 @@ const loginBotao = document.getElementById("loginBotao");
 const avisoErro = document.getElementById("avisoErro");
 const botaoSair = document.getElementById("botaoSair");
 
+const secaoAtendimento = document.getElementById("secaoAtendimento");
+const blocoDinheiro = document.getElementById("blocoDinheiro");
+const listaDinheiro = document.getElementById("listaDinheiro");
+
 let pararAcompanhamento = null;
 let primeiraCarga = true;
+
+// Pedidos em dinheiro que acabei de confirmar: ficam fora da lista de espera até o servidor refletir
+const emConfirmacao = new Set();
 
 // Pedidos que acabei de entregar: ficam fora da lista até o servidor confirmar, para não "voltarem" por um instante
 const emEntrega = new Set();
@@ -102,6 +109,7 @@ function criarPedido(pedido) {
   const consumo = document.createElement("span");
   consumo.className = "pedido-consumo";
   consumo.textContent = pedido.consumo || "";
+  if (pedido.retirada) consumo.classList.add("com-horario");
 
   const texto = document.createElement("span");
   texto.className = "pedido-descricao";
@@ -225,11 +233,107 @@ function sincronizarLista(pedidos) {
   primeiraCarga = false;
 }
 
+// ---------- Pagamento em dinheiro (confirmar com um toque) ----------
+const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+
+function criarPedidoDinheiro(pedido) {
+  const item = document.createElement("li");
+  item.className = "dinheiro-linha";
+  item.dataset.numero = pedido.numero;
+  item.dataset.id = pedido.id;
+
+  const info = document.createElement("div");
+  info.className = "dinheiro-info";
+
+  const titulo = document.createElement("span");
+  titulo.className = "dinheiro-numero";
+  titulo.textContent = "Pedido #" + pedido.numero;
+
+  const valor = document.createElement("span");
+  valor.className = "dinheiro-valor";
+  valor.textContent = pedido.total != null ? moeda.format(Number(pedido.total)) : "";
+
+  const itens = document.createElement("span");
+  itens.className = "dinheiro-itens";
+  itens.textContent = textoDosItens(pedido);
+
+  info.append(titulo, valor, itens);
+
+  const botao = document.createElement("button");
+  botao.type = "button";
+  botao.className = "botao-confirmar-dinheiro";
+  botao.textContent = "Recebi";
+  botao.setAttribute("aria-label", "Confirmar pagamento em dinheiro do pedido " + pedido.numero);
+  botao.addEventListener("click", () => confirmarDinheiro(item));
+
+  item.append(info, botao);
+  return item;
+}
+
+async function confirmarDinheiro(item) {
+  const botao = item.querySelector(".botao-confirmar-dinheiro");
+  const numero = item.dataset.numero;
+
+  botao.disabled = true;
+  botao.textContent = "...";
+  emConfirmacao.add(numero);
+
+  try {
+    await confirmarPagamentoDinheiro(Number(item.dataset.id));
+  } catch (erro) {
+    emConfirmacao.delete(numero);
+    botao.disabled = false;
+    botao.textContent = "Recebi";
+    if (erro.status === 401 || erro.status === 403) {
+      mostrarLogin();
+      return;
+    }
+    // 409/422: o pedido já não espera mais pagamento (venceu, foi cancelado ou outro atendente confirmou)
+    mostrarAviso("Não foi possível confirmar o pedido #" + numero + ": " + (erro.message || "falha de conexão"));
+    return;
+  }
+
+  setTimeout(() => emConfirmacao.delete(numero), 20000);
+  item.remove();
+  atualizarBlocoDinheiro();
+}
+
+function atualizarBlocoDinheiro() {
+  const temPedidos = listaDinheiro.children.length > 0;
+  blocoDinheiro.hidden = !temPedidos;
+  secaoAtendimento.classList.toggle("com-dinheiro", temPedidos);
+}
+
+let primeiraCargaDinheiro = true;
+
+function sincronizarDinheiro(pedidos) {
+  const visiveis = pedidos.filter((p) => !emConfirmacao.has(String(p.numero)));
+  const numerosDoServidor = new Set(visiveis.map((p) => String(p.numero)));
+
+  listaDinheiro.querySelectorAll(".dinheiro-linha").forEach((linha) => {
+    if (!numerosDoServidor.has(linha.dataset.numero)) linha.remove();
+  });
+
+  let chegouNovo = false;
+  visiveis.forEach((pedido) => {
+    if (listaDinheiro.querySelector('.dinheiro-linha[data-numero="' + pedido.numero + '"]')) return;
+    listaDinheiro.appendChild(criarPedidoDinheiro(pedido));
+    chegouNovo = true;
+  });
+
+  atualizarBlocoDinheiro();
+  if (chegouNovo && !primeiraCargaDinheiro) tocarAviso();
+  primeiraCargaDinheiro = false;
+}
+
 // ---------- Login ----------
 function mostrarLogin() {
   if (pararAcompanhamento) pararAcompanhamento();
   pararAcompanhamento = null;
   listaPedidos.innerHTML = "";
+  listaDinheiro.innerHTML = "";
+  atualizarBlocoDinheiro();
+  primeiraCargaDinheiro = true;
   esconderAviso();
   loginErro.textContent = "";
   telaLogin.hidden = false;
@@ -266,8 +370,9 @@ function iniciar() {
   primeiraCarga = true;
   verificarListaVazia();
   pararAcompanhamento = acompanharPedidos({
-    aoAtualizar: ({ abertos, prontos }) => {
+    aoAtualizar: ({ abertos, prontos, aguardandoDinheiro }) => {
       esconderAviso();
+      sincronizarDinheiro(aguardandoDinheiro || []);
       const todos = [...abertos, ...prontos].sort((a, b) => new Date(a.horario) - new Date(b.horario));
       sincronizarLista(todos);
     },

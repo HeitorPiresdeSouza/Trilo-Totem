@@ -38,15 +38,17 @@ export async function listarProdutos() {
  *   consumo:   "LOCAL" | "LEVAR" | "ENTREGA"
  *   pagamento: "PIX" | "CARTAO_DEBITO" | "CARTAO_CREDITO" | "DINHEIRO"
  *   itens:     [{ produtoId: 1, quantidade: 2 }]
+ *   horarioRetirada: "HH:mm" (só pedido agendado; omita nos demais)
  * Devolve o pedido: guarde pedido.id e pedido.codigoAcesso. No PIX vêm também
  * pixQrCodeImagem (PNG em Base64), pixCopiaECola e pixExpiraEm.
  */
-export async function criarPedido({ consumo, pagamento, itens }) {
+export async function criarPedido({ consumo, pagamento, itens, horarioRetirada }) {
   const corpo = {
     consumo,
     pagamento,
     listaItens: itens.map(i => ({ produto: { id: i.produtoId }, quantidade: i.quantidade })),
   };
+  if (horarioRetirada) corpo.horarioRetirada = horarioRetirada;
   const resposta = await chamar("/pedido", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -145,10 +147,11 @@ export function imprimirCupom(cupom) {
     document.body.appendChild(area);
   }
   area.innerHTML = `
-    <h2>FAST FURIOUS</h2>
+    <h2>TRILO</h2>
     <p>Pedido: <strong>${esc(cupom.numero)}</strong></p>
     <p>${esc(data)}</p>
     <p>${esc(cupom.consumo)}</p>
+    ${cupom.horarioRetirada ? `<p><strong>RETIRAR AS ${esc(cupom.horarioRetirada)}</strong></p>` : ""}
     <hr>
     <table>${linhas}</table>
     <hr>

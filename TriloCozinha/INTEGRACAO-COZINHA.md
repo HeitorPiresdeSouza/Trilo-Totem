@@ -45,3 +45,11 @@ Se você quiser que a cozinha também cadastre, é uma mudança no backend (regr
   do totem. `Snacks` está com letra maiúscula e as outras não; se o totem agrupa por texto, padronize.
 - O histórico ("Ver todos pedidos") mostra **todos** os entregues; com muito uso vai ficar longo (o backend ainda não pagina).
 - O botão "Limpar lista" do modal só esconde os itens neste aparelho; o histórico completo continua no servidor.
+
+## Confirmar pagamento em dinheiro (novo)
+
+Quando o cliente pede em dinheiro no totem, o pedido aparece no topo da tela da cozinha, no quadro
+**"Aguardando pagamento em dinheiro"**, com o número, o valor e os itens. Ao receber o dinheiro, toque em **Recebi**:
+o pedido entra na fila "Em Atendimento" e o quadro some quando não há mais ninguém esperando. Pedido novo em dinheiro toca um bip.
+
+O backend agora deixa o papel COZINHA chamar `PUT /pedido/confirmarPagamentoDinheiro/{id}` (antes só CAIXA e GERENTE).

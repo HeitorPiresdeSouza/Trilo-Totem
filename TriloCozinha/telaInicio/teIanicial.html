@@ -37,7 +37,14 @@
     </header>
 
     <!-- Lista de pedidos em atendimento -->
-    <section class="atendimento">
+    <section class="atendimento" id="secaoAtendimento">
+
+      <!-- Pedidos em dinheiro esperando o cliente pagar no caixa: um toque confirma -->
+      <div class="pagar-dinheiro" id="blocoDinheiro" hidden>
+        <h2 class="pagar-titulo">Aguardando pagamento em dinheiro</h2>
+        <ul id="listaDinheiro" class="lista-dinheiro"></ul>
+      </div>
+
       <h1 class="titulo">Em Atendimento</h1>
       <ul id="listaPedidos" class="lista-pedidos"></ul>
     </section>

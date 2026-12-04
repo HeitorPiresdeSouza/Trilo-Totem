@@ -25,7 +25,7 @@ public class BematechService {
         String margem = "   "; 
 
         sb.append(margem).append("========================================\n");
-        sb.append(margem).append("             FAST & FURIOUS             \n");
+        sb.append(margem).append("               TRILO                    \n");
         sb.append(margem).append("========================================\n");
         sb.append(margem).append("Pedido #: ").append(pedido.getId()).append("\n");
 

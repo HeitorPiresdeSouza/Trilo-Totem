@@ -50,7 +50,6 @@ public class PedidoService {
     private final long toleranciaPixSegundos;
     private final CobrancaTerminalService cobrancas;
     private final String modoImpressora;
-    private final String nomeLoja;
 
     public PedidoService(PedidoRepository pedidoRepository,
                          ProdutoRepository produtoRepository,
@@ -61,8 +60,7 @@ public class PedidoService {
                          @Value("${impressora.imprimir-ao-confirmar-dinheiro:false}") boolean imprimirAoConfirmarDinheiro,
                          @Value("${pagamento.pix.tolerancia-segundos:15}") long toleranciaPixSegundos,
                          CobrancaTerminalService cobrancas,
-                         @Value("${impressora.modo:}") String modoImpressora,
-                         @Value("${impressora.nome-loja:Trilo}") String nomeLoja) {
+                         @Value("${impressora.modo:}") String modoImpressora) {
         this.pedidoRepository = pedidoRepository;
         this.produtoRepository = produtoRepository;
         this.terminais = terminais;
@@ -73,7 +71,6 @@ public class PedidoService {
         this.toleranciaPixSegundos = toleranciaPixSegundos;
         this.cobrancas = cobrancas;
         this.modoImpressora = modoImpressora;
-        this.nomeLoja = nomeLoja;
     }
 
     // ------------------------------------------------------------------ criação
@@ -107,6 +104,11 @@ public class PedidoService {
         pedido.setPixExpiraEm(null);
         pedido.setPixQrCodeImagem(null);
         pedido.setCodigoAcesso(UUID.randomUUID().toString());
+        // horário de retirada só vale para pedido agendado (consumo LEVAR); vazio vira nulo
+        if (pedido.getConsumo() != br.eti.hpds.fastFurious.domain.model.TipoConsumo.LEVAR
+                || pedido.getHorarioRetirada() == null || pedido.getHorarioRetirada().isBlank()) {
+            pedido.setHorarioRetirada(null);
+        }
 
         BigDecimal total = BigDecimal.ZERO;
         for (ItemPedido item : pedido.getListaItens()) {
@@ -386,8 +388,9 @@ public class PedidoService {
             itens.add(new Cupom.Item(i.getQuantidade() + "x " + nome,
                     i.getvUnit().multiply(BigDecimal.valueOf(i.getQuantidade()))));
         }
-        return new Cupom(lojaId, nomeLoja, String.valueOf(p.getId()), itens, p.getValorTotal(),
-                nomeDaForma(p.getPagamento()), nomeDoConsumo(p), p.getDataAbertura(), aviso);
+        return new Cupom(lojaId, String.valueOf(p.getId()), itens, p.getValorTotal(),
+                nomeDaForma(p.getPagamento()), nomeDoConsumo(p), p.getDataAbertura(), aviso,
+                p.getHorarioRetirada());
     }
 
     private String nomeDaForma(OpcaoPagamento forma) {
