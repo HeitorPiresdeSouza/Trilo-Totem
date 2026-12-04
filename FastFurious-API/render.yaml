@@ -1,0 +1,31 @@
+# Blueprint do Render: cria o banco Postgres e o serviço web juntos.
+# (Render > New > Blueprint > escolha o repositório que tem este arquivo)
+databases:
+  - name: trilo-db
+    plan: free
+    databaseName: trilo
+    user: trilo
+
+services:
+  - type: web
+    name: trilo
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: DB_HOST
+        fromDatabase: { name: trilo-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: trilo-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: trilo-db, property: database }
+      - key: DB_USER
+        fromDatabase: { name: trilo-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: trilo-db, property: password }
+      - key: JWT_SEGREDO
+        generateValue: true
+      - key: TERMINAL_TOKEN
+        generateValue: true
+      - key: GERENTE_SENHA
+        sync: false        # o Render pergunta o valor ao criar (10 a 72 caracteres)
