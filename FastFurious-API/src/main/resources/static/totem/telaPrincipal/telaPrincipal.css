@@ -1,0 +1,432 @@
+
+ /* ===== Variáveis ===== */
+:root {
+  --fundo: #D9D9D9;
+  --laranja-trilo: #F96E46;
+  --rosa: #EEB3BD;
+  --rosa-icone: #EEB3BD;
+  --rosa-claro: #f6d5d5;
+  --painel: #e8b4a6;
+  --vermelho: #C50D0D;
+  --verde: #279934;
+  --texto: #1F1D1E;
+  --card: #e4e4e4;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  background: #b9b9b9; /* fora da tela de 768x1024 */
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  color: var(--texto);
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--texto);
+  outline-offset: 2px;
+}
+
+/* ===== Scrolls invisíveis (continuam rolando com toque, roda do mouse e arrastar) ===== */
+.categorias,
+.produtos,
+.resumo-itens {
+  scrollbar-width: none;       /* Firefox */
+  -ms-overflow-style: none;    /* Edge antigo */
+}
+
+.categorias::-webkit-scrollbar,
+.produtos::-webkit-scrollbar,
+.resumo-itens::-webkit-scrollbar {
+  display: none;               /* Chrome, Edge, Safari */
+  width: 0;
+  height: 0;
+}
+
+/* ===== Tela 768 x 1024 ===== */
+.tela {
+  --altura-acoes: 124px;
+  --altura-painel: 270px;
+  --altura-painel-recolhido: 82px;
+  --reserva: calc(var(--altura-painel-recolhido) + 20px);
+
+  position: relative;
+  width: 768px;
+  height: 1024px;
+  background: var(--fundo);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Painel aberto: libera espaço no fim das listas para o último item não ficar escondido */
+.tela.aberto {
+  --reserva: calc(var(--altura-painel) + 20px);
+}
+
+/* ===== Topo ===== */
+.topo {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 36px 40px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.btn-voltar {
+  position: absolute;
+  top: 32px;
+  right: 40px;
+  width: 150px;
+  height: 56px;
+  border: 3px solid var(--rosa);
+  border-radius: 28px;
+  background: transparent;
+  color: var(--texto);
+  font-size: 20px;
+}
+
+.btn-voltar:active {
+  background: var(--rosa-claro);
+}
+
+.logo {
+  height: 110px;
+  width: auto;
+  margin-top: 60px;
+}
+
+.logo-texto {
+  margin-top: 60px;
+  font-size: 80px;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--laranja-trilo);
+  letter-spacing: -2px;
+}
+
+.titulo {
+  margin-top: 40px;
+  font-size: 30px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ===== Cardápio ===== */
+.cardapio {
+  flex: 1 1 0;
+  min-height: 0; /* permite o scroll interno */
+  display: flex;
+  gap: 18px;
+  padding: 0 40px;
+}
+
+/* Categorias (scroll vertical) */
+.categorias {
+  flex: 0 0 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  padding-bottom: var(--reserva);
+}
+
+.categoria {
+  flex: 0 0 auto;
+  height: 170px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: none;
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--rosa-icone);
+  font-size: 18px;
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.categoria svg {
+  width: 72px;
+  height: 72px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.categoria.ativa {
+  background: var(--rosa);
+  color: #fff;
+}
+
+/* Produtos (scroll vertical, 2 colunas) */
+.produtos {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-auto-rows: 240px;
+  gap: 14px;
+  overflow-y: auto;
+  align-content: start;
+  padding-bottom: var(--reserva);
+}
+
+.produto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  border: none;
+  border-radius: 4px;
+  background: var(--card);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  color: var(--texto);
+  text-align: center;
+}
+
+.produto:active {
+  background: var(--rosa);
+}
+
+.produto img {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.produto-nome {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.produto-preco {
+  font-size: 18px;
+  color: #555;
+}
+
+/* Quadrado vazio enquanto não há produtos cadastrados */
+.produto-vazio {
+  background: var(--card);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  border-radius: 4px;
+}
+
+/* ===== Painel do pedido (sobe/desce pela seta) ===== */
+.resumo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--altura-acoes);
+  height: var(--altura-painel);
+  z-index: 1; /* fica atrás da barra de botões */
+  display: flex;
+  flex-direction: column;
+  background: var(--painel);
+  border-radius: 32px 32px 0 0;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.12);
+  transition: transform 0.3s ease;
+}
+
+.resumo.recolhido {
+  transform: translateY(calc(var(--altura-painel) - var(--altura-painel-recolhido)));
+}
+
+.resumo-seta {
+  flex: 0 0 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--texto);
+}
+
+.resumo-seta svg {
+  width: 36px;
+  height: 36px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.3s ease;
+}
+
+/* Seta para cima quando o painel está recolhido */
+.resumo.recolhido .resumo-seta svg {
+  transform: rotate(180deg);
+}
+
+.resumo-conteudo {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 14px;
+  transition: opacity 0.2s ease;
+}
+
+.resumo.recolhido .resumo-conteudo {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Miniaturas dos produtos escolhidos (scroll horizontal) */
+.resumo-itens {
+  flex: 0 0 150px;
+  list-style: none;
+  display: flex;
+  gap: 14px;
+  padding: 0 40px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.miniatura {
+  position: relative;
+  flex: 0 0 140px;
+  height: 150px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+}
+
+.miniatura img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.miniatura-nome {
+  position: absolute;
+  inset: 0 0 34px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 10px 0;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.miniatura-preco {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 6px 0;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 19px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.miniatura-remover {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  pointer-events: none;
+}
+
+.miniatura-remover svg {
+  width: 28px;
+  height: 28px;
+  fill: rgba(255, 255, 255, 0.85);
+  stroke: var(--vermelho);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.resumo-texto {
+  margin-top: auto;
+  padding: 0 40px;
+  font-size: 24px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Pedido vazio: só o texto, centralizado */
+.resumo.vazio .resumo-itens {
+  display: none;
+}
+
+.resumo.vazio .resumo-conteudo {
+  justify-content: center;
+}
+
+.resumo.vazio .resumo-texto {
+  margin-top: 0;
+  font-size: 26px;
+}
+
+/* ===== Ações ===== */
+.acoes {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 var(--altura-acoes);
+  display: flex;
+  gap: 24px;
+  padding: 20px 40px 28px;
+  background: #d4d4d4;
+}
+
+.btn-acao {
+  flex: 1 1 0;
+  height: 76px;
+  border: none;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.btn-cancelar { background: var(--vermelho); }
+.btn-concluir { background: var(--verde); }
+
+.btn-acao:active { filter: brightness(0.88); }
+
+.btn-acao:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resumo,
+  .resumo-seta svg,
+  .resumo-conteudo {
+    transition: none;
+  }
+}

@@ -137,7 +137,8 @@ public SecurityFilterChain filtros(
             }
 
             // Totem (cliente, sem login). O código de acesso do pedido é conferido no controller
-            a.requestMatchers(HttpMethod.GET, "/totem/**", "/favicon.ico").permitAll();
+            // Páginas (pasta static): totem, cozinha e a página inicial. Os DADOS continuam protegidos pelas regras abaixo.
+            a.requestMatchers(HttpMethod.GET, "/", "/index.html", "/totem/**", "/cozinha/**", "/favicon.ico").permitAll();
             a.requestMatchers(HttpMethod.GET, "/produto", "/produto/**").permitAll();
             a.requestMatchers(HttpMethod.POST, "/pedido").permitAll();
             a.requestMatchers(HttpMethod.POST, "/pedido/*/cancelar").permitAll();

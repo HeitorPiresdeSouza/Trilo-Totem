@@ -1,0 +1,489 @@
+:root {
+  --laranja: #F96E46;
+  --fundo: #E4E2E5;
+  --caixa: #d9d9d9;
+  --texto: #111111;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  align-items: flex-end;
+  background: #E4E2E5;
+  font-family: "Inter", Arial, Helvetica, sans-serif;
+  color: var(--texto);
+}
+
+/* ---------- Tela 744 x 1133 ---------- */
+.tela {
+  position: relative;
+  width: 744px;
+  height: 930px;
+  overflow: hidden;
+  background: var(--fundo);
+  border-radius: 28px;
+}
+
+/* ---------- Fundo decorativo ---------- */
+/* ---------- Fundo decorativo ---------- */
+.fundo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1; /* Fica atrás do .topo e .atendimento (que têm z-index: 2) */
+  pointer-events: none; /* Garante que as imagens não atrapalhem o clique nos botões */
+  overflow: hidden;
+}
+
+/* Imagem laranja no final da página */
+.imagem-fundo-inferior {  
+  opacity: 0.5;
+  position: absolute;
+  bottom: 0; /* Joga a imagem para o final da página */
+  left: 0;
+  width: 100%; /* Ajuste a largura conforme o tamanho real do seu SVG */
+  /* opacity: 0.5; /* Descomente e ajuste a opacidade se quiser deixar mais suave */
+}
+
+/* Placeholder para a imagem do topo (canto superior direito) */
+.imagem-fundo-superior {
+  position: absolute;
+  top: -10%;
+  right: -10%;
+  width: 80%;
+  /* opacity: 0.4; */
+}
+
+/* Placeholder para a imagem do meio (lateral esquerda) */
+.imagem-fundo-meio {
+  position: absolute;
+  top: 40%;
+  left: -20%;
+  width: 70%;
+  /* opacity: 0.3; */
+  position: absolute;
+  top: -10%;  /* Antes estava 40%, diminuindo para 10% ela sobe bastante para ficar perto da superior */
+  left: 40%; /* Ajuste esse valor para mover para a esquerda (-) ou direita (+) */
+  width: 60%; /* Você pode diminuir um pouco a largura se ela estiver muito grande */
+}
+
+/* ---------- Topo ---------- */
+.topo {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 106px 44px 0 43px;
+  height: 200px;
+}
+
+.logo {
+  display: block;
+  width: 174px;
+  height: auto;
+  margin-top: -7%;
+}
+
+/* Texto exibido caso a imagem da logo não seja encontrada */
+.logo-texto {
+  font-size: 56px;
+  font-weight: 600;
+  letter-spacing: -1px;
+  color: var(--laranja);
+  line-height: 1;
+}
+
+.botao-menu {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 14px 10px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  border-radius: 12px;
+  transition: background 0.2s ease;
+  margin-top: -25px;
+}
+
+.botao-menu:hover,
+.botao-menu:focus-visible {
+  background: rgba(255, 112, 67, 0.12);
+  outline: none;
+}
+
+.ponto {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--laranja);
+}
+
+/* ---------- Em atendimento ---------- */
+.atendimento {
+  position: relative;
+  z-index: 2;
+  margin-left: 105px;
+  width: 544px;
+}
+
+.titulo {
+  font-size: 29px;
+  font-weight: 400;
+  margin-bottom: 30px;
+  margin-left: 11px;
+}
+
+/* Lista com scroll: os pedidos vão chegando aqui */
+.lista-pedidos {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+  max-height: 740px;
+  overflow-y: auto;
+  padding: 4px 8px 16px 0;
+  margin-right: -8px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 112, 67, 0.5) transparent;
+}
+
+.lista-pedidos::-webkit-scrollbar {
+  width: 6px;
+}
+
+.lista-pedidos::-webkit-scrollbar-thumb {
+  background: rgba(255, 112, 67, 0.5);
+  border-radius: 6px;
+}
+
+/* ---------- Caixa de pedido ---------- */
+.pedido {
+  flex-shrink: 0;
+  background: var(--caixa);
+  border-radius: 24px;
+  box-shadow: 2px 4px 5px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  transition: background 0.3s ease, opacity 0.4s ease, transform 0.4s ease, margin 0.4s ease;
+}
+
+/* Caixa aberta: fundo mais claro */
+.pedido.aberto {
+  background: #f3f2f2;
+}
+
+.pedido.novo {
+  animation: entrar 0.45s ease;
+}
+
+.pedido.saindo {
+  opacity: 0;
+  transform: translateX(40px);
+}
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pedido-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 104px;
+  padding: 18px 28px;
+  background: transparent;
+  border: none;
+  text-align: left;
+  font-family: inherit;
+  color: var(--texto);
+  cursor: pointer;
+}
+
+.pedido-cabecalho:focus-visible {
+  outline: 2px solid var(--laranja);
+  outline-offset: -4px;
+  border-radius: 24px;
+}
+
+.pedido-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pedido-numero {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--laranja);
+}
+
+.pedido-descricao {
+  font-size: 19px;
+  font-weight: 400;
+}
+
+/* ---------- Área que expande ---------- */
+.pedido-detalhes {
+  max-height: 0;
+  opacity: 0;
+  padding: 0 15px;
+  transition: max-height 0.35s ease, opacity 0.3s ease, padding 0.35s ease;
+}
+
+.pedido.aberto .pedido-detalhes {
+  max-height: 130px;
+  opacity: 1;
+  padding: 0 15px 36px;
+}
+
+.botao-entregue {
+  display: block;
+  width: 100%;
+  height: 70px;
+  font-family: inherit;
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #7a675f;
+  background: #e3e2e2;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+
+.botao-entregue:hover {
+  background: #d9d7d7;
+}
+
+.botao-entregue:focus-visible {
+  outline: 2px solid var(--laranja);
+  outline-offset: 2px;
+}
+
+.botao-entregue:active {
+  transform: scale(0.98);
+}
+
+.lista-vazia {
+  text-align: center;
+  font-size: 18px;
+  color: #777;
+  padding: 40px 0;
+}
+
+/* ===== Integração com o servidor: login, avisos e tipo de consumo ===== */
+.pedido-consumo {
+  font-size: 15px;
+  font-weight: 500;
+  color: #7a675f;
+}
+
+.aviso-erro {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 70;
+  max-width: 90%;
+  padding: 12px 22px;
+  border-radius: 14px;
+  background: #b3261e;
+  color: #fff;
+  font-size: 18px;
+  text-align: center;
+}
+
+.login-cortina {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(228, 226, 229, 0.97);
+}
+
+.login-cortina[hidden],
+.aviso-erro[hidden] {
+  display: none;
+}
+
+.login-caixa {
+  display: flex;
+  flex-direction: column;
+  width: 460px;
+  max-width: 90%;
+  padding: 40px;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+.login-titulo {
+  margin: 0 0 18px;
+  font-size: 34px;
+  color: #F96E46;
+}
+
+.login-campo {
+  margin: 12px 0 6px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.login-input {
+  height: 56px;
+  padding: 0 16px;
+  border: 1px solid #bbb;
+  border-radius: 14px;
+  font-size: 22px;
+}
+
+.login-input:focus {
+  outline: 3px solid rgba(249, 110, 70, 0.35);
+  border-color: #F96E46;
+}
+
+.login-erro {
+  min-height: 26px;
+  margin: 14px 0 6px;
+  color: #b3261e;
+  font-size: 18px;
+}
+
+.login-botao {
+  height: 64px;
+  border: 0;
+  border-radius: 999px;
+  background: #F96E46;
+  color: #fff;
+  font-size: 26px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.login-botao:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+
+/* ===== Pagamento em dinheiro: confirmar com um toque ===== */
+.pagar-dinheiro {
+  margin-bottom: 22px;
+  padding: 14px 16px 12px;
+  background: #fff3ee;
+  border: 2px solid var(--laranja);
+  border-radius: 24px;
+}
+
+.pagar-titulo {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--laranja);
+  margin: 0 0 10px 6px;
+}
+
+.lista-dinheiro {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 190px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 112, 67, 0.5) transparent;
+}
+
+.dinheiro-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 10px 10px 18px;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+}
+
+.dinheiro-info {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 12px;
+  row-gap: 2px;
+  min-width: 0;
+}
+
+.dinheiro-numero {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.dinheiro-valor {
+  font-size: 18px;
+  font-weight: 600;
+  color: #2e7d32;
+}
+
+.dinheiro-itens {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  color: #7a675f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.botao-confirmar-dinheiro {
+  flex-shrink: 0;
+  min-width: 130px;
+  height: 56px;
+  padding: 0 22px;
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  background: #2e7d32;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+
+.botao-confirmar-dinheiro:hover { background: #276a2b; }
+.botao-confirmar-dinheiro:active { transform: scale(0.97); }
+.botao-confirmar-dinheiro:disabled { background: #9bb99d; cursor: default; }
+.botao-confirmar-dinheiro:focus-visible { outline: 3px solid var(--laranja); outline-offset: 2px; }
+
+/* com o bloco de dinheiro na tela, a lista de pedidos encolhe para tudo caber */
+.atendimento.com-dinheiro .lista-pedidos { max-height: 400px; }
+.atendimento.com-dinheiro .titulo { margin-bottom: 16px; }
+
+/* Pedido agendado: o horário de retirada fica em destaque */
+.pedido-consumo.com-horario {
+  font-weight: 700;
+  color: var(--laranja);
+}

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trilo - Em Atendimento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="telaInicial.css">
+  <link rel="stylesheet" href="modal.css">
+</head>
+
+<body>
+
+  <main class="tela">
+
+    <!-- Formas decorativas do fundo -->
+    <div class="fundo" aria-hidden="true">
+      <img src="/cozinha/public/images/onda.svg" alt="" class="imagem-fundo-inferior">
+      <img src="/cozinha/public/images/ellipse-5.svg" alt="" class="imagem-fundo-superior">
+      <img src="/cozinha/public/images/ellipse-3.svg" alt="" class="imagem-fundo-meio">
+    </div>
+
+    <!-- Topo: logo + botão dos 3 pontinhos (abre o modal) -->
+    <header class="topo">
+      <img id="logo" class="logo" src="/cozinha/public/images/logo.svg" alt="Trilo">
+
+      <button id="botaoMenu" class="botao-menu" type="button"
+              aria-label="Abrir pedidos entregues"
+              aria-haspopup="dialog" aria-expanded="false" aria-controls="modalEntregues">
+        <span class="ponto"></span>
+        <span class="ponto"></span>
+        <span class="ponto"></span>
+      </button>
+    </header>
+
+    <!-- Lista de pedidos em atendimento -->
+    <section class="atendimento" id="secaoAtendimento">
+
+      <!-- Pedidos em dinheiro esperando o cliente pagar no caixa: um toque confirma -->
+      <div class="pagar-dinheiro" id="blocoDinheiro" hidden>
+        <h2 class="pagar-titulo">Aguardando pagamento em dinheiro</h2>
+        <ul id="listaDinheiro" class="lista-dinheiro"></ul>
+      </div>
+
+      <h1 class="titulo">Em Atendimento</h1>
+      <ul id="listaPedidos" class="lista-pedidos"></ul>
+    </section>
+
+    <!-- ===== MODAL: Pedidos Entregues ===== -->
+    <!-- Cortina: clicar fora do painel fecha o modal -->
+    <div id="cortina" class="cortina" hidden></div>
+
+    <aside id="modalEntregues" class="modal-painel" role="dialog"
+           aria-modal="true" aria-labelledby="modalTitulo" aria-hidden="true">
+
+      <!-- 3 pontinhos: fecham o modal -->
+      <button id="botaoFecharModal" class="botao-menu botao-menu--modal" type="button"
+              aria-label="Fechar pedidos entregues">
+        <span class="ponto"></span>
+        <span class="ponto"></span>
+        <span class="ponto"></span>
+      </button>
+
+      <h2 id="modalTitulo" class="painel-titulo">Pedidos Entregues</h2>
+
+      <ul id="listaEntregues" class="lista-entregues"></ul>
+
+      <button id="botaoLimpar" class="botao-limpar" type="button" hidden>Limpar lista</button>
+
+      <div class="painel-rodape">
+        <a href="../telaPedidos/telaPedidos.html" class="link-historico">Ver todos pedidos</a>
+        <a href="../telaCadastro/telaCadastro.html" class="botao-cadastrar">Cadastrar</a>
+        <button type="button" class="botao-sair" id="botaoSair">Sair</button>
+      </div>
+    </aside>
+
+    <!-- Aviso de erro (conexão, entrega) -->
+    <div class="aviso-erro" id="avisoErro" role="alert" hidden></div>
+
+    <!-- Login da cozinha: aparece quando não há sessão ou ela venceu -->
+    <div class="login-cortina" id="telaLogin" hidden>
+      <form class="login-caixa" id="formLogin" autocomplete="off">
+        <h2 class="login-titulo">Entrar</h2>
+
+        <label class="login-campo" for="loginUsuario">Usuário</label>
+        <input class="login-input" type="text" id="loginUsuario" maxlength="40" autocomplete="username" required>
+
+        <label class="login-campo" for="loginSenha">Senha</label>
+        <input class="login-input" type="password" id="loginSenha" maxlength="72" autocomplete="current-password" required>
+
+        <p class="login-erro" id="loginErro" role="alert"></p>
+
+        <button type="submit" class="login-botao" id="loginBotao">Entrar</button>
+      </form>
+    </div>
+
+  </main>
+
+  <!-- Módulos: precisam ser abertos por um servidor (Live Server ou o Spring), não direto do disco -->
+  <script type="module" src="telaInicial.js"></script>
+  <script type="module" src="modal.js"></script>
+</body>
+
+</html>
